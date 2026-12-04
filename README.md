@@ -107,6 +107,8 @@ port = 5433
 python main.py
 ```
 
+Для PyInstaller-сборки положите локальный `config.ini` рядом с `ShoeStore.exe` (например, `dist\ShoeStore\config.ini`), а не в `_internal`. Каталоги `resources/` и `database/` включаются в сборку через `ShoeStore.spec`. Не добавляйте `config.ini` с реальным паролем в репозиторий или дистрибутивный архив; создавайте его локально на компьютере, где запускается приложение.
+
 Внутри сети Compose сервисы используют адрес `db:5432`; для Tkinter-приложения в Windows используется `localhost:5433`.
 
 ### Остановка

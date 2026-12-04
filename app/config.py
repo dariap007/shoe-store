@@ -1,14 +1,20 @@
 from configparser import ConfigParser
 from pathlib import Path
+import sys
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-CONFIG_FILE = PROJECT_ROOT / "config.ini"
+IS_FROZEN = getattr(sys, "frozen", False)
+CONFIG_DIR = Path(sys.executable).resolve().parent if IS_FROZEN else PROJECT_ROOT
+CONFIG_FILE = CONFIG_DIR / "config.ini"
 
 if not CONFIG_FILE.is_file():
+    if IS_FROZEN:
+        hint = "Place config.ini next to ShoeStore.exe and set the database connection."
+    else:
+        hint = "Copy config.ini.example to config.ini and set the database connection."
     raise FileNotFoundError(
-        f"Configuration file not found: {CONFIG_FILE}. "
-        "Copy config.ini.example to config.ini and set the database connection."
+        f"Configuration file not found: {CONFIG_FILE}. {hint}"
     )
 
 parser = ConfigParser(interpolation=None)
