@@ -6,22 +6,37 @@ from app.db_pars import run_import_from_excel
 def init_if_needed():
     try:
         conn = psycopg2.connect(**DB_CONFIG)
-        cursor = conn.cursor()
+        cursor = None
+        try:
+            cursor = conn.cursor()
+            cursor.execute("""
+                SELECT EXISTS (
+                    SELECT FROM information_schema.tables
+                    WHERE table_schema = 'public' AND table_name = 'users'
+                );
+            """)
+            schema_exists = cursor.fetchone()[0]
 
-        cursor.execute("""
-            SELECT EXISTS (
-                SELECT FROM information_schema.tables
-                WHERE table_name = 'users'
-            );
-        """)
+            has_data = False
+            if schema_exists:
+                cursor.execute("""
+                    SELECT
+                        EXISTS (SELECT 1 FROM users)
+                        OR EXISTS (SELECT 1 FROM products)
+                        OR EXISTS (SELECT 1 FROM pickup_points)
+                        OR EXISTS (SELECT 1 FROM orders)
+                        OR EXISTS (SELECT 1 FROM order_items);
+                """)
+                has_data = cursor.fetchone()[0]
+        finally:
+            if cursor is not None:
+                cursor.close()
+            conn.close()
 
-        exists = cursor.fetchone()[0]
-
-        cursor.close()
-        conn.close()
-
-        if not exists:
+        if not schema_exists:
             init_database()
+
+        if not has_data:
             run_import_from_excel()
 
     except Exception as e:

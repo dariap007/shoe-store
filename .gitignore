@@ -16,6 +16,8 @@ venv/
 # Build artifacts
 /build/
 /dist/
+/ShoeStore-release/
+/ShoeStore-release.zip
 
 # Docker and container files
 .env
